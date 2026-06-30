@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle do LED</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        button { font-size: 20px; padding: 15px 30px; margin: 10px; cursor: pointer; }
+        .on { background-color: #4CAF50; color: white; }
+        .off { background-color: #f44336; color: white; }
+    </style>
+</head>
+<body>
+
+    <h1>Controle de LED - Univates</h1>
+    
+    <button class="on" onclick="enviarComando('ligar')">LIGAR LED</button>
+    <button class="off" onclick="enviarComando('desligar')">DESLIGAR LED</button>
+
+    <script>
+        // Substitua pelo IP público ou URL do seu microcontrolador/servidor
+        const URL_PLACA = "http://SEU_IP_OU_URL_AQUI/led"; 
+
+        function enviarComando(estado) {
+            // Faz uma requisição para a sua placa/aplicação
+            fetch(`${URL_PLACA}?status=${estado}`)
+                .then(response => console.log(`Comando ${estado} enviado com sucesso!`))
+                .catch(error => console.error('Erro ao conectar com a placa:', error));
+        }
+    </script>
+</body>
+</html>
