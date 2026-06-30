@@ -3,30 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle do LED</title>
+    <title>Controle do LED - Wokwi</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
-        button { font-size: 20px; padding: 15px 30px; margin: 10px; cursor: pointer; }
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #f4f4f9; }
+        button { font-size: 20px; padding: 15px 30px; margin: 10px; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; }
         .on { background-color: #4CAF50; color: white; }
         .off { background-color: #f44336; color: white; }
+        .on:hover { background-color: #45a049; }
+        .off:hover { background-color: #da190b; }
     </style>
 </head>
 <body>
 
     <h1>Controle de LED - Univates</h1>
+    <h3 id="status" style="color: #666;">Conectando ao servidor MQTT...</h3>
     
-    <button class="on" onclick="enviarComando('ligar')">LIGAR LED</button>
-    <button class="off" onclick="enviarComando('desligar')">DESLIGAR LED</button>
+    <button class="on" onclick="enviarComando('1')">LIGAR LED</button>
+    <button class="off" onclick="enviarComando('0')">DESLIGAR LED</button>
 
     <script>
-        // Substitua pelo IP público ou URL do seu microcontrolador/servidor
-        const URL_PLACA = "http://SEU_IP_OU_URL_AQUI/led"; 
+        // Conecta ao broker público HiveMQ via WebSocket protegido (porta 8001 / wss)
+        // Usamos wss:// porque o GitHub exige conexão segura (HTTPS)
+        const client = mqtt.connect('wss://broker.hivemq.com:8001/mqtt');
+        
+        // Crie um tópico único para não misturar com outros projetos do mundo
+        const topico = "univates/guilherme_turatti/led"; 
+
+        client.on('connect', () => {
+            document.getElementById('status').innerText = "Conectado ao Servidor com sucesso!";
+            document.getElementById('status').style.color = "green";
+        });
+
+        client.on('error', (err) => {
+            document.getElementById('status').innerText = "Erro ao conectar: " + err;
+            document.getElementById('status').style.color = "red";
+        });
 
         function enviarComando(estado) {
-            // Faz uma requisição para a sua placa/aplicação
-            fetch(`${URL_PLACA}?status=${estado}`)
-                .then(response => console.log(`Comando ${estado} enviado com sucesso!`))
-                .catch(error => console.error('Erro ao conectar com a placa:', error));
+            if (client.connected) {
+                client.publish(topico, estado);
+                console.log(`Comando ${estado} enviado para o tópico ${topico}`);
+            } else {
+                alert("O site ainda não está conectado ao servidor MQTT.");
+            }
         }
     </script>
 </body>
