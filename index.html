@@ -23,11 +23,10 @@
     <button class="off" onclick="enviarComando('0')">DESLIGAR LED</button>
 
     <script>
-        // Conecta ao broker público HiveMQ via WebSocket protegido (porta 8001 / wss)
-        // Usamos wss:// porque o GitHub exige conexão segura (HTTPS)
+        // Conecta ao broker público HiveMQ via WebSocket protegido (porta 8001)
         const client = mqtt.connect('wss://broker.hivemq.com:8001/mqtt');
         
-        // Crie um tópico único para não misturar com outros projetos do mundo
+        // Tópico único para o seu projeto
         const topico = "univates/guilherme_turatti/led"; 
 
         client.on('connect', () => {
